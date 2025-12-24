@@ -1,0 +1,162 @@
+[
+    {
+        "type": "normal",
+        "q": "What is the main **intent** of the Chain of Responsibility Design Pattern?",
+        "options": [
+            "To encapsulate a request as an object.",
+            "To define a skeleton of an algorithm in an operation.",
+            "To avoid coupling the sender of a request to its receiver by giving more than one object a chance to handle the request.",
+            "To provide a surrogate or placeholder for another object."
+        ],
+        "ans": 2,
+        "explanation": {
+            "en": "The Chain of Responsibility pattern avoids coupling the sender of a request to its receiver by giving multiple objects a chance to handle the request. The request passes along the chain until an object handles it.",
+            "ar": "يهدف نمط سلسلة المسؤولية (Chain of Responsibility) إلى تجنب ربط مرسل الطلب بمستقبله بشكل مباشر، عن طريق إتاحة الفرصة لأكثر من كائن لمعالجة الطلب. يمر الطلب عبر السلسلة حتى يتم التعامل معه."
+        },
+        "slide_hint": "Slide 3"
+    },
+    {
+        "type": "normal",
+        "q": "Which category of design patterns does the Chain of Responsibility pattern belong to?",
+        "options": [
+            "Creational",
+            "Structural",
+            "Behavioral",
+            "Concurrency"
+        ],
+        "ans": 2,
+        "explanation": {
+            "en": "Chain of Responsibility is a Behavioral design pattern because it is concerned with the assignment of responsibilities between objects.",
+            "ar": "يعتبر Chain of Responsibility من أنماط التصميم السلوكية (Behavioral) لأنه يهتم بتوزيع المسؤوليات وتنسيق الاتصال بين الكائنات."
+        },
+        "slide_hint": "Slide 3"
+    },
+    {
+        "type": "normal",
+        "q": "In the 'Tech Support' analogy, what happens if the 'Robot' cannot solve the user's problem?",
+        "options": [
+            "The call is disconnected immediately.",
+            "The Robot retries the same solution.",
+            "The request is passed to the next handler (Junior Agent).",
+            "The Robot escalates directly to the CEO."
+        ],
+        "ans": 2,
+        "explanation": {
+            "en": "In the chain, if a handler (like the Robot) cannot fulfill the request (solve the problem), it passes the request to the next handler in the chain (the Junior Agent).",
+            "ar": "في السلسلة، إذا لم يتمكن المعالج (مثل الروبوت) من تلبية الطلب (حل المشكلة)، فإنه يمرر الطلب إلى المعالج التالي في السلسلة (الموظف المبتدأ)."
+        },
+        "slide_hint": "Slide 12"
+    },
+    {
+        "type": "code",
+        "q": "What is the primary responsibility of the `setNext` method in the `Handler` interface?",
+        "options": [
+            "To process the request immediately.",
+            "To define the logic for handling the request.",
+            "To set the next handler in the chain and return it for chaining.",
+            "To remove the previous handler from the chain."
+        ],
+        "ans": 2,
+        "explanation": {
+            "code": "public Handler setNext(Handler next) {\n    this.next = next;\n    return next;\n}",
+            "ar": "وظيفة `setNext` هي تحديد المعالج التالي في السلسلة (linked list of handlers) وإرجاعه لتمكين ربط المعالجات ببعضها بشكل متسلسل (Method Chaining)."
+        },
+        "slide_hint": "Slide 13"
+    },
+    {
+        "type": "code",
+        "q": "In the `BaseHandler` implementation, what logic is executed if the current handler finishes its process successfully?",
+        "options": [
+            "It returns `false` immediately.",
+            "It throws an exception to stop the chain.",
+            "It calls `next.handle(request)` if `next` is not null.",
+            "It restarts the chain from the beginning."
+        ],
+        "ans": 2,
+        "explanation": {
+            "code": "public final void handle(Request request) {\n    if (process(request)) {\n        if (next != null) next.handle(request);\n    }\n}",
+            "ar": "إذا نجحت عملية المعالجة الحالية (`process` returned true)، يقوم الـ BaseHandler تلقائيًا بتمرير الطلب إلى المعالج التالي (`next`) إذا كان موجودًا."
+        },
+        "slide_hint": "Slide 15"
+    },
+    {
+        "type": "normal",
+        "q": "What is a major **advantage** (Pro) of using the Chain of Responsibility pattern?",
+        "options": [
+            "It guarantees that every request will be handled.",
+            "It decouples classes that invoke operations from classes that perform them.",
+            "It ensures that requests are processed in parallel.",
+            "It reduces the number of classes in the system."
+        ],
+        "ans": 1,
+        "explanation": {
+            "en": "The main advantage is **Decoupling**. The client doesn't need to know which specific object will handle the request, nor the chain structure.",
+            "ar": "الميزة الرئيسية هي **فصل الارتباط (Decoupling)**. حيث لا يحتاج العميل إلى معرفة أي كائن بالتحديد سيعالج الطلب، ولا يحتاج لمعرفة تفاصيل هيكل السلسلة."
+        },
+        "slide_hint": "Slide 3"
+    },
+    {
+        "type": "normal",
+        "q": "What is a potential **disadvantage** (Con) of the Chain of Responsibility pattern?",
+        "options": [
+            "It tightly couples the sender and receiver.",
+            "It makes it impossible to add new handlers.",
+            "Some requests might end up unhandled if they fall off the end of the chain.",
+            "It requires all handlers to be of the same concrete class."
+        ],
+        "ans": 2,
+        "explanation": {
+            "en": "Since there is no guaranteed receiver, a request might reach the end of the chain without being handled if no handler caters to it.",
+            "ar": "نظرًا للغياب المضمون للمستقبل، قد يصل الطلب إلى نهاية السلسلة دون أن تتم معالجته إذا لم يكن هناك أي Handlers مناسب له."
+        },
+        "slide_hint": "General"
+    },
+    {
+        "type": "code",
+        "q": "How does a Concrete Handler (e.g., `EmptyFieldHandler`) decide to stop the chain?",
+        "options": [
+            "By returning `true` from the `process` method.",
+            "By calling `super.handle()`.",
+            "By returning `false` from the `process` method (indicating failure).",
+            "By setting `next` to null."
+        ],
+        "ans": 2,
+        "explanation": {
+            "code": "protected boolean process(Request req) {\n    if (req.username.isEmpty()) return false; // Stops here\n    return true;\n}",
+            "ar": "في التنفيذ الموضح، إذا أرجعت دالة `process` القيمة `false` (مثلاً عند فشل التحقق)، فإن الـ BaseHandler لن يقوم باستدعاء `next.handle()`، وبالتالي تتوقف السلسلة."
+        },
+        "slide_hint": "Slide 16"
+    },
+    {
+        "type": "normal",
+        "q": "Which scenario described in the 'Problem' section is a good candidate for this pattern?",
+        "options": [
+            "A simple login form with one check.",
+            "A system requiring multiple sequential checks (Auth, Validation, Caching) that might change over time.",
+            "A system where all requests must be broadcast to all handlers simultaneously.",
+            "A system attempting to create a single database connection."
+        ],
+        "ans": 1,
+        "explanation": {
+            "en": "The pattern is ideal for scenarios with multiple sequential checks where the order might change or new checks might be added, avoiding a messy, coupled code structure.",
+            "ar": "النمط مثالي للسيناريوهات التي تتطلب فحوصات متسلسلة متعددة (مثل المصادقة، التحقق، والتخزين المؤقت) حيث قد يتغير الترتيب أو تضاف فحوصات جديدة، مما يجنبنا كودًا معقدًا ومتشابكًا."
+        },
+        "slide_hint": "Slide 5"
+    },
+    {
+        "type": "code",
+        "q": "In the client code, how is the chain typically constructed?",
+        "options": [
+            "Handler chain = new LoginHandler();",
+            "Handler chain = new Handler(new Handler(new Handler()));",
+            "chain.setNext(h2).setNext(h3).setNext(h4);",
+            "chain.add(h2); chain.add(h3);"
+        ],
+        "ans": 2,
+        "explanation": {
+            "code": "chain.setNext(new LengthCheckHandler())\n     .setNext(new FormatHandler())\n     .setNext(new LoginHandler());",
+            "ar": "بفضل أن دالة `setNext` تُرجع الـ handler الذي تم تمريره، يمكننا استخدام الـ Method Chaining لربط الـ handlers ببعضها بسهولة في سطر واحد أو أسطر متتالية."
+        },
+        "slide_hint": "Slide 20"
+    }
+]

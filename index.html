@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture 9: Chain of Responsibility Design Pattern | Ultimate Guide</title>
+    <meta name="description"
+        content="In-depth explanation of Chain of Responsibility Design Pattern with Arabic & English, SVGs, and Interactive Code.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <!-- Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            green: '#10B981',
+                            blue: '#3B82F6',
+                            purple: '#8B5CF6'
+                        },
+                        dark: {
+                            bg: '#020617',
+                            card: '#0F172A',
+                            border: '#1E293B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        arabic: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    boxShadow: {
+                        'neon-green': '0 0 20px -5px rgba(16, 185, 129, 0.5)',
+                        'neon-blue': '0 0 20px -5px rgba(59, 130, 246, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            /* Slate 950 */
+            color: #E2E8F0;
+            /* Slate 200 */
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 0 30px -10px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Text Gradients */
+        .text-gradient {
+            background: linear-gradient(135deg, #34D399 0%, #3B82F6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-gold {
+            background: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #020617;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10B981;
+        }
+
+        /* Utilities */
+        .arabic-text {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+
+        pre {
+            background: #0B1221 !important;
+            border: 1px solid #1E293B;
+            border-radius: 0.75rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 w-full z-50 glass-card border-b-0 border-b-white/5">
+        <div class="container mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-8 h-8 rounded bg-gradient-to-br from-emerald-500 to-blue-500 flex items-center justify-center text-white font-bold shadow-lg shadow-emerald-500/20">
+                    9
+                </div>
+                <span class="font-bold text-lg tracking-wide">CoR<span class="text-emerald-500">Pattern</span></span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-slate-400">
+                <a href="#concept" class="hover:text-emerald-400 transition">Concept</a>
+                <a href="#structure" class="hover:text-emerald-400 transition">Structure</a>
+                <a href="#code" class="hover:text-emerald-400 transition">Implementation</a>
+                <a href="#exam"
+                    class="px-4 py-2 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition">Start
+                    Exam</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-32 pb-20 px-6 overflow-hidden">
+        <!-- Background Glows -->
+        <div
+            class="absolute top-0 right-0 w-[500px] h-[500px] bg-emerald-500/10 rounded-full blur-[128px] pointer-events-none">
+        </div>
+        <div
+            class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[128px] pointer-events-none">
+        </div>
+
+        <div class="container mx-auto text-center relative z-10" data-aos="fade-up">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/50 border border-slate-700 text-xs font-mono text-emerald-400 mb-6">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                BEHAVIORAL DESIGN PATTERN
+            </div>
+
+            <h1 class="text-5xl md:text-7xl font-black mb-6 tracking-tight leading-1">
+                The <span class="text-gradient">Chain of Responsibility</span>
+            </h1>
+
+            <h2 class="text-3xl font-bold text-slate-400 font-arabic mb-8">
+                سلسلة المسؤولية
+            </h2>
+
+            <p class="text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed mb-4">
+                A behavioral design pattern that lets you pass requests along a chain of handlers.
+                Upon receiving a request, each handler decides either to process the request or to pass it to the next
+                handler in the chain.
+            </p>
+
+            <div class="p-4 bg-emerald-950/30 border border-emerald-900/50 rounded-xl mb-12 max-w-3xl mx-auto">
+                <p class="font-arabic text-xl text-emerald-100/90 leading-loose">
+                    <span class="text-emerald-400 font-bold">ببساطة:</span> تخيل "سلسلة بشرية" بتنقل جرادل مية عشان تطفي
+                    حريق. كل واحد بياخد الجردل ويديه للي بعده. في البرمجة، كل "واحد" هو كود (Handler) بيشوف الطلب، لو
+                    يقدر يعالجه تمام، لو لأ بيديه للي بعده.
+                </p>
+            </div>
+
+            <!-- Main SVG Visualization -->
+            <div class="max-w-5xl mx-auto mt-12 mb-20">
+                <div class="glass-card p-1 rounded-2xl shadow-2xl shadow-emerald-900/20">
+                    <svg viewBox="0 0 800 300" class="w-full h-auto bg-[#0B1121] rounded-xl"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"
+                                markerUnits="strokeWidth">
+                                <path d="M0,0 L0,6 L9,3 z" fill="#475569" />
+                            </marker>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="2.5" result="coloredBlur" />
+                                <feMerge>
+                                    <feMergeNode in="coloredBlur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                        </defs>
+
+                        <!-- Chain Flow -->
+                        <g transform="translate(50, 100)">
+
+                            <!-- Request -->
+                            <g transform="translate(0, 40)">
+                                <circle cx="0" cy="0" r="20" fill="#F59E0B" filter="url(#glow)" />
+                                <text x="0" y="5" text-anchor="middle" fill="#000" font-size="10"
+                                    font-weight="bold">Req</text>
+                                <text x="0" y="35" text-anchor="middle" fill="#cbd5e1" font-size="10">Request</text>
+                            </g>
+
+                            <!-- Arrow to H1 -->
+                            <line x1="30" y1="40" x2="90" y2="40" stroke="#475569" stroke-width="2"
+                                marker-end="url(#arrow)" />
+
+                            <!-- Handler 1 -->
+                            <g transform="translate(140, 40)">
+                                <rect x="-40" y="-30" width="80" height="60" rx="10" fill="#1e293b" stroke="#3B82F6"
+                                    stroke-width="2" />
+                                <text x="0" y="5" text-anchor="middle" fill="#93c5fd" font-weight="bold">Auth</text>
+                                <text x="0" y="45" text-anchor="middle" fill="#64748b" font-size="10">Handler 1</text>
+                            </g>
+
+                            <!-- Arrow to H2 -->
+                            <line x1="190" y1="40" x2="250" y2="40" stroke="#475569" stroke-width="2"
+                                marker-end="url(#arrow)" />
+
+                            <!-- Handler 2 -->
+                            <g transform="translate(300, 40)">
+                                <rect x="-40" y="-30" width="80" height="60" rx="10" fill="#1e293b" stroke="#3B82F6"
+                                    stroke-width="2" />
+                                <text x="0" y="5" text-anchor="middle" fill="#93c5fd" font-weight="bold">Valid</text>
+                                <text x="0" y="45" text-anchor="middle" fill="#64748b" font-size="10">Handler 2</text>
+                            </g>
+
+                            <!-- Arrow to H3 -->
+                            <line x1="350" y1="40" x2="410" y2="40" stroke="#475569" stroke-width="2"
+                                marker-end="url(#arrow)" />
+
+                            <!-- Handler 3 -->
+                            <g transform="translate(460, 40)">
+                                <rect x="-40" y="-30" width="80" height="60" rx="10" fill="#1e293b" stroke="#3B82F6"
+                                    stroke-width="2" />
+                                <text x="0" y="5" text-anchor="middle" fill="#93c5fd" font-weight="bold">Cache</text>
+                                <text x="0" y="45" text-anchor="middle" fill="#64748b" font-size="10">Handler 3</text>
+                            </g>
+
+                            <!-- Arrow to H4 -->
+                            <line x1="510" y1="40" x2="570" y2="40" stroke="#475569" stroke-width="2"
+                                marker-end="url(#arrow)" />
+
+                            <!-- Target -->
+                            <g transform="translate(640, 40)">
+                                <rect x="-50" y="-35" width="100" height="70" rx="10" fill="#10B981" fill-opacity="0.2"
+                                    stroke="#10B981" stroke-width="2" />
+                                <text x="0" y="0" text-anchor="middle" fill="#fff" font-weight="bold">Ordering</text>
+                                <text x="0" y="20" text-anchor="middle" fill="#fff" font-weight="bold">System</text>
+                            </g>
+                        </g>
+
+                        <!-- Drop out arrows -->
+                        <path d="M140, 115 L140, 145" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow)"
+                            stroke-dasharray="4" />
+                        <text x="140" y="100" text-anchor="middle" fill="#ef4444" font-size="10">Reject</text>
+
+                        <path d="M300, 115 L300, 145" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow)"
+                            stroke-dasharray="4" />
+                        <text x="300" y="100" text-anchor="middle" fill="#ef4444" font-size="10">Reject</text>
+
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Concept Section -->
+    <section id="concept" class="py-20 px-6 bg-slate-900/30">
+        <div class="container mx-auto max-w-6xl">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div data-aos="fade-right">
+                    <h2 class="text-3xl font-bold mb-6 flex items-center gap-3">
+                        <i class="fa-solid fa-lightbulb text-yellow-500"></i>
+                        The Analogy
+                    </h2>
+                    <div class="space-y-6 text-slate-300 leading-relaxed">
+                        <div class="glass-card p-6 rounded-xl hover:bg-slate-800/50 transition">
+                            <h3 class="text-xl font-bold text-white mb-2">� Tech Support</h3>
+                            <p>Imagine you call customer support. You don't jump straight to the CEO.</p>
+                            <ul class="list-disc ml-4 mt-2 text-slate-400 text-sm space-y-1">
+                                <li><strong>Robot:</strong> "Press 1 for English..." (If solved, stops here).</li>
+                                <li><strong>Junior Agent:</strong> "Have you tried restarting?" (If solved, stops here).
+                                </li>
+                                <li><strong>Expert Engineer:</strong> "Let's debug the driver issue."</li>
+                            </ul>
+                        </div>
+
+                        <div class="glass-card p-6 rounded-xl border-r-4 border-r-emerald-500 hover:bg-slate-800/50 transition text-right"
+                            dir="rtl">
+                            <h3 class="text-xl font-bold text-white mb-2 font-arabic">� مثال خدمة العملاء</h3>
+                            <p class="font-arabic">لما بتتصل بخدمة العملاء، مش بتكلم "المدير الكبير" علطول.</p>
+                            <ul class="list-disc mr-6 mt-2 text-slate-400 text-sm font-arabic">
+                                <li><strong>الرد الآلي:</strong> "اضغط 1 للغة العربية..." (لو خلصت، تمام).</li>
+                                <li><strong>الموظف العادي:</strong> "جربت تطفي الراوتر وتشغله؟" (لو اتحلت، تمام).</li>
+                                <li><strong>الخبير التقني:</strong> ده اللي بيرد لو المشكلة معقدة ومحدش قبله عرف يحلها.
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative" data-aos="fade-left">
+                    <!-- Comics / Analogy SVG -->
+                    <svg viewBox="0 0 500 400" class="w-full h-auto drop-shadow-2xl" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Panel 1: Robot -->
+                        <g transform="translate(50, 50)">
+                            <rect width="120" height="100" rx="8" fill="#1e293b" stroke="#64748b" />
+                            <circle cx="60" cy="40" r="15" fill="#94a3b8" />
+                            <rect x="50" y="65" width="20" height="15" fill="#94a3b8" />
+                            <text x="60" y="90" text-anchor="middle" fill="#fff" font-size="10">Robot</text>
+                        </g>
+
+                        <!-- Panel 2: Agent -->
+                        <g transform="translate(200, 150)">
+                            <rect width="120" height="100" rx="8" fill="#1e293b" stroke="#64748b" />
+                            <circle cx="60" cy="40" r="15" fill="#10B981" /> <!-- Face -->
+                            <rect x="40" y="60" width="40" height="20" rx="5" fill="#10B981" /> <!-- Body -->
+                            <text x="60" y="90" text-anchor="middle" fill="#fff" font-size="10">Agent</text>
+                        </g>
+
+                        <!-- Panel 3: Expert -->
+                        <g transform="translate(350, 250)">
+                            <rect width="120" height="100" rx="8" fill="#1e293b" stroke="#64748b" />
+                            <circle cx="60" cy="40" r="15" fill="#F59E0B" /> <!-- Face -->
+                            <rect x="40" y="60" width="40" height="20" rx="5" fill="#F59E0B" /> <!-- Body -->
+                            <path d="M75,30 L85,20 L90,25" fill="none" stroke="#fff" stroke-width="2" />
+                            <!-- Glasses hint -->
+                            <text x="60" y="90" text-anchor="middle" fill="#fff" font-size="10">Expert</text>
+                        </g>
+
+                        <!-- Connections -->
+                        <path d="M110,100 C150,100 150,200 190,200" fill="none" stroke="#3B82F6" stroke-width="2"
+                            stroke-dasharray="5,5" marker-end="url(#arrow)" />
+                        <path d="M260,200 C300,200 300,300 340,300" fill="none" stroke="#3B82F6" stroke-width="2"
+                            stroke-dasharray="5,5" marker-end="url(#arrow)" />
+
+                        <text x="160" y="140" fill="#3B82F6" font-size="10" transform="rotate(45 160,140)">Can't
+                            Solve</text>
+                        <text x="310" y="240" fill="#3B82F6" font-size="10" transform="rotate(45 310,240)">Can't
+                            Solve</text>
+
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Structure Section -->
+    <section id="structure" class="py-20 px-6">
+        <div class="container mx-auto max-w-5xl">
+            <div class="text-center mb-16">
+                <span class="text-emerald-500 font-mono text-sm tracking-wider">ARCHITECTURE</span>
+                <h2 class="text-4xl font-bold text-white mt-2">Class Structure</h2>
+            </div>
+
+            <div class="glass-card p-10 rounded-2xl border border-slate-700/50">
+                <div class="grid lg:grid-cols-3 gap-8">
+                    <!-- Handler -->
+                    <div
+                        class="p-6 bg-slate-900/80 rounded-xl border border-emerald-500/30 text-center group hover:-translate-y-1 transition duration-300">
+                        <div
+                            class="w-12 h-12 mx-auto bg-emerald-500/20 text-emerald-400 rounded-lg flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-sitemap"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Handler</h3>
+                        <p class="text-sm text-slate-400 mb-3">Interface. Declares <code>setNext()</code> and
+                            <code>handle()</code>.
+                        </p>
+                        <p class="text-xs text-slate-500 font-arabic border-t border-slate-700/50 pt-2">الواجهة اللي
+                            بتعرف الدوال الأساسية للمعالجة وتمرير الطلب.</p>
+                    </div>
+
+                    <!-- Base Handler -->
+                    <div
+                        class="p-6 bg-slate-900/80 rounded-xl border border-yellow-500/30 text-center group hover:-translate-y-1 transition duration-300">
+                        <div
+                            class="w-12 h-12 mx-auto bg-yellow-500/20 text-yellow-400 rounded-lg flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-layer-group"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Base Handler</h3>
+                        <p class="text-sm text-slate-400 mb-3">Optional. Implements boilerplate for storing 'next'
+                            reference.</p>
+                        <p class="text-xs text-slate-500 font-arabic border-t border-slate-700/50 pt-2">كلاس اختياري
+                            بيسهل الشغل، بيخزن مين الـ Handler اللي عليه الدور.</p>
+                    </div>
+
+                    <!-- Concrete Handlers -->
+                    <div
+                        class="p-6 bg-slate-900/80 rounded-xl border border-blue-500/30 text-center group hover:-translate-y-1 transition duration-300">
+                        <div
+                            class="w-12 h-12 mx-auto bg-blue-500/20 text-blue-400 rounded-lg flex items-center justify-center text-xl mb-4 group-hover:scale-110 transition">
+                            <i class="fa-solid fa-code"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Concrete Handlers</h3>
+                        <p class="text-sm text-slate-400 mb-3">Actual logic (e.g. Auth, Valid). Decides to process or
+                            pass.</p>
+                        <p class="text-xs text-slate-500 font-arabic border-t border-slate-700/50 pt-2">الأكواد الحقيقية
+                            اللي بتعمل الشغل (زي التأكد من الباسورد، الخ).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Section -->
+    <section id="code" class="py-24 px-6 bg-black/20">
+        <div class="container mx-auto max-w-6xl">
+            <h2 class="text-4xl font-bold text-white mb-12 text-center">Implementation Steps</h2>
+
+            <!-- Step 1: Base Handler -->
+            <div class="grid lg:grid-cols-2 gap-8 mb-16 items-start" data-aos="fade-up">
+                <div class="glass-card p-6 rounded-xl border-l-4 border-l-emerald-500">
+                    <h3 class="text-xl font-bold text-white mb-2 flex justify-between">
+                        <span>1. Create Base Handler</span>
+                        <span class="font-arabic text-emerald-400 text-lg">التعريف الأساسي</span>
+                    </h3>
+                    <p class="text-slate-400 text-sm mb-4">Defines the <code>next</code> handler and the logic to pass
+                        the request.</p>
+                    <p class="font-arabic text-slate-400 text-sm text-right leading-relaxed mb-4">
+                        كلاس أساسي بيحدد مين الـ Handler اللي عليه الدور (next) وكود التمرير.
+                    </p>
+                </div>
+                <div class="bg-[#0B1221] rounded-xl overflow-hidden border border-slate-800 shadow-2xl">
+                    <div
+                        class="flex items-center gap-2 px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs text-slate-400">
+                        <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                        <span class="ml-2 font-mono">Handler.java</span>
+                    </div>
+                    <pre class="p-4 m-0 bg-transparent border-0 rounded-none overflow-x-auto"><code class="language-java text-sm font-mono"><span class="text-purple-400">public abstract class</span> <span class="text-yellow-300">Handler</span> {
+    <span class="text-purple-400">private</span> <span class="text-yellow-300">Handler</span> next;
+    
+    <span class="text-purple-400">public</span> <span class="text-yellow-300">Handler</span> <span class="text-blue-400">setNext</span>(<span class="text-yellow-300">Handler</span> next) {
+        <span class="text-purple-400">this</span>.next = next;
+        <span class="text-purple-400">return</span> next;
+    }
+
+    <span class="text-purple-400">public final void</span> <span class="text-blue-400">handle</span>(<span class="text-yellow-300">Request</span> request) {
+        <span class="text-purple-400">if</span> (process(request)) {
+            <span class="text-purple-400">if</span> (next != <span class="text-purple-400">null</span>) next.handle(request);
+        }
+    }
+
+    <span class="text-purple-400">protected abstract boolean</span> <span class="text-blue-400">process</span>(<span class="text-yellow-300">Request</span> request);
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Step 2: Concrete Handlers -->
+            <div class="grid lg:grid-cols-2 gap-8 mb-16 items-start" data-aos="fade-up">
+                <div
+                    class="bg-[#0B1221] rounded-xl overflow-hidden border border-slate-800 shadow-2xl order-2 lg:order-1">
+                    <div
+                        class="flex items-center gap-2 px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs text-slate-400">
+                        <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                        <span class="ml-2 font-mono">ConcreteHandlers.java</span>
+                    </div>
+                    <pre class="p-4 m-0 bg-transparent border-0 rounded-none overflow-x-auto"><code class="language-java text-sm font-mono"><span class="text-purple-400">public class</span> <span class="text-yellow-300">EmptyFieldHandler</span> <span class="text-purple-400">extends</span> <span class="text-yellow-300">Handler</span> {
+    <span class="text-gray-500">@Override</span>
+    <span class="text-purple-400">protected boolean</span> <span class="text-blue-400">process</span>(<span class="text-yellow-300">Request</span> req) {
+        <span class="text-purple-400">if</span> (req.username.isEmpty()) <span class="text-purple-400">return false</span>;
+        <span class="text-purple-400">return true</span>;
+    }
+}
+
+<span class="text-purple-400">public class</span> <span class="text-yellow-300">LengthCheckHandler</span> <span class="text-purple-400">extends</span> <span class="text-yellow-300">Handler</span> {
+    <span class="text-gray-500">@Override</span>
+    <span class="text-purple-400">protected boolean</span> <span class="text-blue-400">process</span>(<span class="text-yellow-300">Request</span> req) {
+        <span class="text-purple-400">if</span> (req.password.length() < 6) <span class="text-purple-400">return false</span>;
+        <span class="text-purple-400">return true</span>;
+    }
+}</code></pre>
+                </div>
+                <div class="glass-card p-6 rounded-xl border-l-4 border-l-yellow-500 order-1 lg:order-2">
+                    <h3 class="text-xl font-bold text-white mb-2 flex justify-between">
+                        <span>2. Implement Handlers</span>
+                        <span class="font-arabic text-yellow-400 text-lg">إنشاء المعالجات</span>
+                    </h3>
+                    <p class="text-slate-400 text-sm mb-4">Each class implements its specific check logic. If it fails,
+                        the chain stops.</p>
+                    <p class="font-arabic text-slate-400 text-sm text-right leading-relaxed mb-4">
+                        كل كلاس بيعمل وظيفة محددة (زي التأكد إن الحقل مش فاضي). لو الشرط متحققش، السلسلة بتقف.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 3: Client Code -->
+            <div class="grid lg:grid-cols-2 gap-8 mb-16 items-start" data-aos="fade-up">
+                <div class="glass-card p-6 rounded-xl border-l-4 border-l-blue-500">
+                    <h3 class="text-xl font-bold text-white mb-2 flex justify-between">
+                        <span>3. Build the Chain</span>
+                        <span class="font-arabic text-blue-400 text-lg">بناء السلسلة</span>
+                    </h3>
+                    <p class="text-slate-400 text-sm mb-4">Link handlers together and pass the request to the first one.
+                    </p>
+                    <p class="font-arabic text-slate-400 text-sm text-right leading-relaxed mb-4">
+                        بنربط الـ Handlers ببعض ونبعت الطلب لأول واحد في الطابور.
+                    </p>
+                </div>
+                <div class="bg-[#0B1221] rounded-xl overflow-hidden border border-slate-800 shadow-2xl">
+                    <div
+                        class="flex items-center gap-2 px-4 py-2 bg-slate-900 border-b border-slate-800 text-xs text-slate-400">
+                        <span class="w-3 h-3 rounded-full bg-red-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-green-500"></span>
+                        <span class="ml-2 font-mono">Client.java</span>
+                    </div>
+                    <pre
+                        class="p-4 m-0 bg-transparent border-0 rounded-none overflow-x-auto"><code class="language-java text-sm font-mono"><span class="text-gray-500">// Setup Chain</span>
+<span class="text-yellow-300">Handler</span> chain = <span class="text-purple-400">new</span> <span class="text-yellow-300">EmptyFieldHandler</span>();
+chain.setNext(<span class="text-purple-400">new</span> <span class="text-yellow-300">LengthCheckHandler</span>())
+     .setNext(<span class="text-purple-400">new</span> <span class="text-yellow-300">LoginHandler</span>());
+
+<span class="text-gray-500">// Execute</span>
+chain.handle(<span class="text-purple-400">new</span> <span class="text-yellow-300">Request</span>(<span class="text-green-400">"user"</span>, <span class="text-green-400">"123"</span>));</code></pre>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Pros & Cons -->
+    <section class="py-20 px-6">
+        <div class="container mx-auto max-w-5xl">
+            <h2 class="text-3xl font-bold text-center mb-12 text-white">Pros & Cons <span
+                    class="font-arabic text-lg text-slate-500 mx-2">المميزات والعيوب</span></h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Pros -->
+                <div class="glass-card p-8 rounded-2xl border-t-4 border-t-emerald-500">
+                    <h3 class="text-xl font-bold text-emerald-400 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-thumbs-up"></i> Advantages
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-check text-emerald-500 mt-1"></i>
+                            <div>
+                                <p class="text-slate-200 font-semibold">Decoupling</p>
+                                <p class="text-slate-500 text-sm">Decouples classes that invoke operations from classes
+                                    that perform them.</p>
+                                <p class="text-slate-500 text-xs font-arabic mt-1 text-right" dir="rtl">بيفصل بين اللي
+                                    بيطلب الطلب واللي بينفذه.</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-check text-emerald-500 mt-1"></i>
+                            <div>
+                                <p class="text-slate-200 font-semibold">Flexibility</p>
+                                <p class="text-slate-500 text-sm">You can change the chain order or add new handlers
+                                    easily.</p>
+                                <p class="text-slate-500 text-xs font-arabic mt-1 text-right" dir="rtl">تقدر تغير ترتيب
+                                    السلسلة أو تضيف خطوات جديدة بسهولة.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Cons -->
+                <div class="glass-card p-8 rounded-2xl border-t-4 border-t-red-500">
+                    <h3 class="text-xl font-bold text-red-400 mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-thumbs-down"></i> Disadvantages
+                    </h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-xmark text-red-500 mt-1"></i>
+                            <div>
+                                <p class="text-slate-200 font-semibold">No Guarantee</p>
+                                <p class="text-slate-500 text-sm">Some requests might fall off the end of the chain
+                                    unhandled.</p>
+                                <p class="text-slate-500 text-xs font-arabic mt-1 text-right" dir="rtl">ممكن الطلب يعدي
+                                    السلسلة كلها من غير ما حد يعالجه لو مفيش Handler مناسب.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Exam Section -->
+    <section id="exam" class="py-24 px-6 bg-slate-900 border-t border-slate-800">
+        <div class="container mx-auto max-w-4xl text-center" data-aos="fade-up">
+            <h2 class="text-4xl font-bold text-white mb-8">Ready to Test Your Knowledge?</h2>
+            <p class="text-slate-400 mb-12 text-lg">Solve real-world scenarios to master the Chain of Responsibility
+                Pattern.</p>
+            <a href="QA/index.html"
+                class="inline-block px-12 py-4 rounded-full bg-gradient-to-r from-emerald-500 to-blue-500 text-white font-bold text-xl shadow-lg shadow-emerald-500/20 hover:scale-105 hover:shadow-emerald-500/40 transition duration-300">
+                Start Validating <i class="fa-solid fa-arrow-right ml-2"></i>
+            </a>
+        </div>
+    </section>
+
+    <footer class="py-12 text-center text-slate-600 bg-black/40 text-sm">
+        <p>Advanced Monitoring Course - Design Patterns</p>
+        <p class="font-arabic mt-1">Eng. Osama Zinhom</p>
+    </footer>
+
+    <script>
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 100
+        });
+    </script>
+</body>
+
+</html>
